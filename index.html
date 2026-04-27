@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAFA GYM — Train Hard. Stay Simple.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --orange: #FF5C00;
+      --yellow: #FFD600;
+      --dark: #0A0A0A;
+      --dark2: #111111;
+      --dark3: #1A1A1A;
+      --gray: #2A2A2A;
+    }
+
+    * { scroll-behavior: smooth; }
+
+    body {
+      background: var(--dark);
+      color: #fff;
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, .display { font-family: 'Bebas Neue', sans-serif; }
+    .condensed { font-family: 'Barlow Condensed', sans-serif; }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* Marquee */
+    .marquee-track {
+      display: flex;
+      gap: 0;
+      animation: marquee 18s linear infinite;
+      white-space: nowrap;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255,92,0,0.4); }
+      50% { box-shadow: 0 0 40px rgba(255,92,0,0.8), 0 0 60px rgba(255,92,0,0.3); }
+    }
+    @keyframes slideRight {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes heroReveal {
+      from { clip-path: inset(0 100% 0 0); }
+      to { clip-path: inset(0 0% 0 0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .hero-title { animation: fadeUp 0.8s ease both; }
+    .hero-sub { animation: fadeUp 0.8s ease 0.2s both; }
+    .hero-cta { animation: fadeUp 0.8s ease 0.4s both; }
+    .hero-badge { animation: fadeUp 0.8s ease 0.6s both; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Nav */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      transition: background 0.3s;
+    }
+    nav.scrolled {
+      background: rgba(10,10,10,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,92,0,0.2);
+    }
+
+    /* Orange accent */
+    .text-orange { color: var(--orange); }
+    .text-yellow { color: var(--yellow); }
+    .bg-orange { background: var(--orange); }
+    .bg-yellow { background: var(--yellow); }
+    .border-orange { border-color: var(--orange); }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--orange);
+      color: #fff;
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 2px;
+      font-size: 1.1rem;
+      padding: 14px 36px;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: pulseGlow 2.5s ease-in-out infinite;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 30px rgba(255,92,0,0.5);
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform 0.4s;
+    }
+    .btn-primary:hover::after { transform: translateX(100%); }
+
+    .btn-outline {
+      border: 2px solid var(--orange);
+      color: var(--orange);
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 2px;
+      font-size: 1.1rem;
+      padding: 12px 36px;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover {
+      background: var(--orange);
+      color: #fff;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--dark3);
+      border: 1px solid var(--gray);
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .card:hover {
+      border-color: var(--orange);
+      transform: translateY(-4px);
+    }
+
+    /* Divider */
+    .divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--orange), transparent);
+    }
+
+    /* Section label */
+    .section-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--orange);
+      font-size: 0.85rem;
+    }
+
+    /* Ticker */
+    .ticker-wrap {
+      background: var(--orange);
+      overflow: hidden;
+      padding: 12px 0;
+    }
+    .ticker-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 3px;
+      padding: 0 40px;
+      color: #fff;
+    }
+    .ticker-dot {
+      color: rgba(255,255,255,0.5);
+      margin: 0 10px;
+    }
+
+    /* Progress tracker */
+    .progress-bar {
+      height: 8px;
+      background: var(--gray);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--orange), var(--yellow));
+      border-radius: 4px;
+      transition: width 0.8s ease;
+      width: 0;
+    }
+
+    /* Before/after slider */
+    .ba-container {
+      position: relative;
+      overflow: hidden;
+      cursor: col-resize;
+      user-select: none;
+    }
+    .ba-after {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .ba-handle {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 3px;
+      background: var(--orange);
+      cursor: col-resize;
+      z-index: 10;
+    }
+    .ba-handle::before {
+      content: '◀ ▶';
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--orange);
+      color: white;
+      padding: 8px 10px;
+      border-radius: 50px;
+      font-size: 0.7rem;
+      white-space: nowrap;
+      left: 50%;
+    }
+
+    /* Spotlight card */
+    .spotlight-card {
+      background: linear-gradient(135deg, var(--dark3) 0%, #1f1200 100%);
+      border: 1px solid rgba(255,92,0,0.3);
+    }
+
+    /* Stats counter */
+    .stat-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 8vw, 6rem);
+      line-height: 1;
+      color: var(--orange);
+    }
+
+    /* Gym photos grid */
+    .photo-grid div {
+      background: var(--dark3);
+      border: 1px solid var(--gray);
+      overflow: hidden;
+      transition: transform 0.3s;
+    }
+    .photo-grid div:hover { transform: scale(1.02); }
+
+    /* Trainer card */
+    .trainer-card {
+      background: var(--dark3);
+      border: 1px solid var(--gray);
+      position: relative;
+      overflow: hidden;
+    }
+    .trainer-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--orange);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+    .trainer-card:hover::before { transform: scaleX(1); }
+
+    /* Pricing card */
+    .price-card {
+      background: linear-gradient(145deg, var(--dark3), #0f0a00);
+      border: 2px solid var(--orange);
+      position: relative;
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+    /* Testimonial */
+    .testimonial-card {
+      background: var(--dark3);
+      border-left: 3px solid var(--orange);
+    }
+
+    /* WOD */
+    .wod-card {
+      background: linear-gradient(135deg, #0f0f0f, #1a0a00);
+      border: 1px solid rgba(255,92,0,0.4);
+    }
+
+    /* Mobile menu */
+    #mobile-menu {
+      display: none;
+      background: rgba(10,10,10,0.98);
+      border-bottom: 1px solid var(--orange);
+    }
+    #mobile-menu.open { display: block; }
+
+    /* Tab active */
+    .tab-btn.active {
+      background: var(--orange);
+      color: white;
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--orange), var(--yellow));
+      z-index: 200;
+      transition: width 0.1s;
+    }
+
+    input, select, textarea {
+      background: var(--dark3);
+      border: 1px solid var(--gray);
+      color: white;
+      padding: 12px 16px;
+      width: 100%;
+      font-family: 'Barlow', sans-serif;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--orange);
+    }
+
+    select option { background: #1a1a1a; }
+
+    .hero-bg {
+      background: 
+        radial-gradient(ellipse at 20% 50%, rgba(255,92,0,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(255,214,0,0.06) 0%, transparent 50%),
+        var(--dark);
+    }
+
+    @media (max-width: 768px) {
+      .hero-title { font-size: clamp(4rem, 18vw, 8rem); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Scroll progress -->
+<div class="scroll-indicator" id="scrollBar"></div>
+
+<!-- NAV -->
+<nav id="navbar" class="px-6 py-4">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <a href="#" class="display text-3xl tracking-widest">
+      FAFA<span class="text-orange">.</span>
+    </a>
+    <div class="hidden md:flex items-center gap-8 condensed font-semibold tracking-widest text-sm uppercase">
+      <a href="#about" class="hover:text-orange transition-colors">Tentang</a>
+      <a href="#trainer" class="hover:text-orange transition-colors">Trainer</a>
+      <a href="#fasilitas" class="hover:text-orange transition-colors">Fasilitas</a>
+      <a href="#tracker" class="hover:text-orange transition-colors">Tracker</a>
+      <a href="#wod" class="hover:text-orange transition-colors">WOD</a>
+      <a href="#testimoni" class="hover:text-orange transition-colors">Testimoni</a>
+      <a href="#daftar" class="btn-primary text-sm px-6 py-3">DAFTAR SEKARANG</a>
+    </div>
+    <button id="menuBtn" class="md:hidden text-white" onclick="toggleMenu()">
+      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </div>
+  <div id="mobile-menu" class="md:hidden mt-4 pb-4 px-4">
+    <div class="flex flex-col gap-4 condensed font-semibold tracking-widest text-sm uppercase">
+      <a href="#about" onclick="toggleMenu()">Tentang</a>
+      <a href="#trainer" onclick="toggleMenu()">Trainer</a>
+      <a href="#fasilitas" onclick="toggleMenu()">Fasilitas</a>
+      <a href="#tracker" onclick="toggleMenu()">Tracker</a>
+      <a href="#wod" onclick="toggleMenu()">WOD</a>
+      <a href="#testimoni" onclick="toggleMenu()">Testimoni</a>
+      <a href="#daftar" onclick="toggleMenu()" class="btn-primary text-center">DAFTAR SEKARANG</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-bg min-h-screen flex flex-col justify-center pt-24 pb-16 px-6 relative overflow-hidden">
+  <!-- Decorative lines -->
+  <div class="absolute inset-0 pointer-events-none">
+    <div class="absolute top-1/4 right-0 w-1/2 h-px bg-gradient-to-l from-transparent via-orange-500/20 to-transparent"></div>
+    <div class="absolute bottom-1/3 left-0 w-1/3 h-px bg-gradient-to-r from-transparent via-orange-500/30 to-transparent"></div>
+    <div class="absolute top-0 right-1/4 w-px h-1/3 bg-gradient-to-b from-transparent via-orange-500/20 to-transparent"></div>
+    <div class="absolute right-16 top-1/4 text-orange-500/5 display text-[20rem] leading-none select-none">F</div>
+  </div>
+
+  <div class="max-w-7xl mx-auto w-full">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div>
+        <div class="section-label mb-4 hero-sub">Jakarta — Gym Tanpa Ribet</div>
+        <h1 class="display hero-title leading-none" style="font-size: clamp(5rem, 14vw, 10rem);">
+          FAFA<br>
+          <span class="text-orange">GYM</span>
+        </h1>
+        <p class="hero-sub text-gray-300 text-lg leading-relaxed mt-6 max-w-lg condensed font-400" style="font-size:1.15rem;">
+          Satu paket. Satu harga. Satu fokus — <strong class="text-white">bikin lo lebih kuat</strong> dari kemarin. Gak ada paket bingung, gak ada hidden fee. Cuma hasil nyata.
+        </p>
+        <div class="hero-cta flex flex-wrap gap-4 mt-10">
+          <a href="#daftar" class="btn-primary">DAFTAR SEKARANG</a>
+          <a href="#about" class="btn-outline">KENALAN DULU →</a>
+        </div>
+        <div class="hero-badge flex items-center gap-6 mt-12">
+          <div class="text-center">
+            <div class="display text-4xl text-orange">500+</div>
+            <div class="text-gray-400 text-xs condensed tracking-widest uppercase">Member Aktif</div>
+          </div>
+          <div class="w-px h-12 bg-gray-700"></div>
+          <div class="text-center">
+            <div class="display text-4xl text-orange">3+</div>
+            <div class="text-gray-400 text-xs condensed tracking-widest uppercase">Tahun Berdiri</div>
+          </div>
+          <div class="w-px h-12 bg-gray-700"></div>
+          <div class="text-center">
+            <div class="display text-4xl text-orange">200K</div>
+            <div class="text-gray-400 text-xs condensed tracking-widest uppercase">Per Bulan</div>
+          </div>
+        </div>
+      </div>
+      <!-- Hero visual -->
+      <div class="relative hidden md:block">
+        <div style="background: linear-gradient(135deg, #1a0800, #0a0a0a); border: 1px solid rgba(255,92,0,0.2); height: 520px; position:relative; overflow:hidden;">
+          <!-- Placeholder gym image aesthetic -->
+          <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:16px;">
+            <div style="font-family:'Bebas Neue'; font-size:6rem; color:rgba(255,92,0,0.15); line-height:1;">GRIND</div>
+            <div class="condensed text-gray-600 tracking-widest text-sm uppercase">[ Foto Gym Coming Soon ]</div>
+          </div>
+          <!-- Corner accents -->
+          <div style="position:absolute; top:0; left:0; width:40px; height:40px; border-top:2px solid var(--orange); border-left:2px solid var(--orange);"></div>
+          <div style="position:absolute; top:0; right:0; width:40px; height:40px; border-top:2px solid var(--orange); border-right:2px solid var(--orange);"></div>
+          <div style="position:absolute; bottom:0; left:0; width:40px; height:40px; border-bottom:2px solid var(--orange); border-left:2px solid var(--orange);"></div>
+          <div style="position:absolute; bottom:0; right:0; width:40px; height:40px; border-bottom:2px solid var(--orange); border-right:2px solid var(--orange);"></div>
+        </div>
+        <!-- Floating badge -->
+        <div style="position:absolute; bottom:-20px; left:-20px; background:var(--orange); padding:16px 24px; animation: float 3s ease-in-out infinite;">
+          <div class="display text-white text-4xl leading-none">OPEN</div>
+          <div class="condensed text-white/80 text-xs tracking-widest">06:00 - 22:00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="marquee-track">
+    <span class="ticker-item">TRAIN HARD <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">STAY CONSISTENT <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">FAFA GYM <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">200K/BULAN <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">NO BULLSHIT <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">REAL RESULTS <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">TRAIN HARD <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">STAY CONSISTENT <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">FAFA GYM <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">200K/BULAN <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">NO BULLSHIT <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">REAL RESULTS <span class="ticker-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about" class="py-24 px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid md:grid-cols-2 gap-16 items-center">
+      <div class="reveal">
+        <div class="section-label mb-4">Tentang Kami</div>
+        <h2 class="display leading-none mb-6" style="font-size: clamp(3rem, 7vw, 5.5rem);">
+          SATU PAKET.<br>
+          <span class="text-orange">SATU FOKUS.</span>
+        </h2>
+        <p class="text-gray-300 leading-relaxed mb-6" style="font-size:1.05rem;">
+          Fafa Gym lahir dari satu keyakinan: <strong class="text-white">fitness itu harusnya simple</strong>. Bukan soal paket premium, mid, atau basic yang bikin bingung. Bukan soal bayar lebih buat fitur yang lo gak butuhkan.
+        </p>
+        <p class="text-gray-300 leading-relaxed mb-8" style="font-size:1.05rem;">
+          Di sini cuma ada satu aturan — datang, angkat, pulang lebih kuat dari kemarin. Itu aja.
+        </p>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="card p-5">
+            <div class="text-orange text-2xl mb-2">⚡</div>
+            <div class="condensed font-semibold tracking-wide mb-1">No Hidden Fee</div>
+            <div class="text-gray-400 text-sm">200K flat, all-in, titik.</div>
+          </div>
+          <div class="card p-5">
+            <div class="text-orange text-2xl mb-2">🎯</div>
+            <div class="condensed font-semibold tracking-wide mb-1">Trainer Berpengalaman</div>
+            <div class="text-gray-400 text-sm">Siap bantu lo dari nol.</div>
+          </div>
+          <div class="card p-5">
+            <div class="text-orange text-2xl mb-2">🕐</div>
+            <div class="condensed font-semibold tracking-wide mb-1">Jam Fleksibel</div>
+            <div class="text-gray-400 text-sm">Buka 06.00 — 22.00 setiap hari.</div>
+          </div>
+          <div class="card p-5">
+            <div class="text-orange text-2xl mb-2">💪</div>
+            <div class="condensed font-semibold tracking-wide mb-1">Komunitas Solid</div>
+            <div class="text-gray-400 text-sm">Saling support, bukan kompetisi.</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal grid grid-cols-2 gap-3">
+        <!-- Stats -->
+        <div class="price-card p-8 col-span-2 text-center mb-2">
+          <div class="section-label mb-2">Harga Member</div>
+          <div class="display leading-none" style="font-size:5rem; color:var(--orange);">200K</div>
+          <div class="condensed text-xl text-gray-300 tracking-widest mt-1">PER BULAN</div>
+          <div class="divider my-4"></div>
+          <div class="text-gray-400 text-sm">Akses penuh. Semua alat. Semua waktu. Tanpa syarat.</div>
+        </div>
+        <div class="card p-6 text-center">
+          <div class="stat-number">500<span class="text-yellow">+</span></div>
+          <div class="text-gray-400 text-sm condensed tracking-widest uppercase mt-1">Member Aktif</div>
+        </div>
+        <div class="card p-6 text-center">
+          <div class="stat-number">3<span class="text-yellow">+</span></div>
+          <div class="text-gray-400 text-sm condensed tracking-widest uppercase mt-1">Tahun Berdiri</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TRAINER -->
+<section id="trainer" class="py-24 px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="reveal text-center mb-16">
+      <div class="section-label mb-4">Tim Kami</div>
+      <h2 class="display leading-none" style="font-size: clamp(3rem, 8vw, 6rem);">
+        KENALAN SAMA <span class="text-orange">TRAINER</span>
+      </h2>
+      <p class="text-gray-400 mt-4 max-w-xl mx-auto">Bukan cuma ngitung rep. Mereka genuinely peduli sama progress lo.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      <!-- Trainer 1 -->
+      <div class="trainer-card reveal">
+        <div style="height:280px; background: linear-gradient(135deg, #1a0800, #0d0d0d); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; border-bottom: 1px solid #2a2a2a;">
+          <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#7a2c00);display:flex;align-items:center;justify-content:center;">
+            <span style="font-family:'Bebas Neue';font-size:2rem;color:white;">B</span>
+          </div>
+          <div class="condensed text-gray-500 text-xs tracking-widest mt-2">[ Foto Trainer ]</div>
+        </div>
+        <div class="p-6">
+          <div class="section-label mb-1">Head Trainer</div>
+          <h3 class="display text-3xl mb-2">BUDI SANTOSO</h3>
+          <p class="text-gray-400 text-sm leading-relaxed mb-4">Certified personal trainer dengan 8 tahun pengalaman. Spesialis strength training & body recomposition.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="condensed text-xs bg-gray-800 text-orange px-3 py-1 border border-gray-700">Strength</span>
+            <span class="condensed text-xs bg-gray-800 text-orange px-3 py-1 border border-gray-700">Nutrition</span>
+            <span class="condensed text-xs bg-gray-800 text-orange px-3 py-1 border border-gray-700">Fat Loss</span>
+          </div>
+        </div>
+      </div>
+      <!-- Trainer 2 -->
+      <div class="trainer-card reveal">
+        <div style="height:280px; background: linear-gradient(135deg, #0a1200, #0d0d0d); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; border-bottom: 1px solid #2a2a2a;">
+          <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#064e16);display:flex;align-items:center;justify-content:center;">
+            <span style="font-family:'Bebas Neue';font-size:2rem;color:white;">S</span>
+          </div>
+          <div class="condensed text-gray-500 text-xs tracking-widest mt-2">[ Foto Trainer ]</div>
+        </div>
+        <div class="p-6">
+          <div class="section-label mb-1">Cardio Specialist</div>
+          <h3 class="display text-3xl mb-2">SINTA DEWI</h3>
+          <p class="text-gray-400 text-sm leading-relaxed mb-4">Mantan atlet lari nasional. Expert di cardio programming, HIIT, dan endurance training.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="condensed text-xs bg-gray-800 text-orange px-3 py-1 border border-gray-700">HIIT</span>
+            <span class="condensed text-xs bg-gray-800 text-orange px-3 py-1 border border-gray-700">Cardio</span>
+            <span class="condensed text-xs bg-gray-800 text-orange px-3 py-1 border border-gray-700">Weight Loss</span>
+          </div>
+        </div>
+      </div>
+      <!-- Trainer 3 -->
+      <div class="trainer-card reveal">
+        <div style="height:280px; background: linear-gradient(135deg, #080012, #0d0d0d); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; border-bottom: 1px solid #2a2a2a;">
+          <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#2d0a6e);display:flex;align-items:center;justify-content:center;">
+            <span style="font-family:'Bebas Neue';font-size:2rem;color:white;">R</span>
+          </div>
+          <div class="condensed text-gray-500 text-xs tracking-widest mt-2">[ Foto Trainer ]</div>
+        </div>
+        <div class="p-6">
+          <div class="section-label mb-1">Calisthenics</div>
+          <h3 class="display text-3xl mb-2">RIZKY PRATAMA</h3>
+          <p class="text-gray-400 text-sm leading-relaxed mb-4">Bodyweight movement specialist. 6 tahun coaching, fokus di mobility, core strength, dan functional fitness.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="condensed text-xs bg-gray-800 text-orange px-3 py-1 border border-gray-700">Calisthenics</span>
+            <span class="condensed text-xs bg-gray-800 text-orange px-3 py-1 border border-gray-700">Mobility</span>
+            <span class="condensed text-xs bg-gray-800 text-orange px-3 py-1 border border-gray-700">Core</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal text-center mt-12">
+      <a href="#daftar" class="btn-primary">BOOK SESI TRAINER →</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FASILITAS / GYM TOUR -->
+<section id="fasilitas" class="py-24 px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="reveal mb-16">
+      <div class="section-label mb-4">Transparansi Gym</div>
+      <h2 class="display leading-none" style="font-size: clamp(3rem, 8vw, 6rem);">
+        LIHAT SENDIRI <span class="text-orange">DALAMNYA</span>
+      </h2>
+      <p class="text-gray-400 mt-4 max-w-2xl">Gak perlu nebak-nebak. Ini beneran kondisi gym kita — no filter, no stock photo bullshit.</p>
+    </div>
+    <div class="photo-grid grid grid-cols-2 md:grid-cols-4 gap-3 reveal">
+      <div style="height:240px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:linear-gradient(135deg,#1a0800,#0d0d0d);">
+        <span style="font-size:2.5rem;">🏋️</span>
+        <span class="condensed text-gray-500 text-xs tracking-widest uppercase text-center px-4">Area Free Weights</span>
+      </div>
+      <div style="height:240px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:linear-gradient(135deg,#001200,#0d0d0d);">
+        <span style="font-size:2.5rem;">🚴</span>
+        <span class="condensed text-gray-500 text-xs tracking-widest uppercase text-center px-4">Cardio Zone</span>
+      </div>
+      <div style="height:240px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:linear-gradient(135deg,#00001a,#0d0d0d);">
+        <span style="font-size:2.5rem;">🪞</span>
+        <span class="condensed text-gray-500 text-xs tracking-widest uppercase text-center px-4">Mirror Wall + AC</span>
+      </div>
+      <div style="height:240px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:linear-gradient(135deg,#1a0012,#0d0d0d);">
+        <span style="font-size:2.5rem;">🚿</span>
+        <span class="condensed text-gray-500 text-xs tracking-widest uppercase text-center px-4">Locker + Shower</span>
+      </div>
+    </div>
+    <div class="reveal mt-6 card p-4 flex items-center gap-4">
+      <div class="text-orange text-2xl">📍</div>
+      <div>
+        <div class="condensed font-semibold tracking-wide">Lokasi Fafa Gym</div>
+        <div class="text-gray-400 text-sm">Jl. Contoh No. 123, Jakarta Selatan — <a href="#" class="text-orange hover:underline">Lihat di Google Maps →</a></div>
+      </div>
+      <div class="ml-auto text-right hidden md:block">
+        <div class="condensed text-sm text-gray-400">Jam Operasional</div>
+        <div class="condensed font-bold text-orange">06:00 — 22:00 Setiap Hari</div>
+      </div>
+    </div>
+    <p class="text-gray-600 text-xs mt-3 text-center condensed">* Foto asli akan ditampilkan setelah aset diterima dari client</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROGRESS TRACKER -->
+<section id="tracker" class="py-24 px-6" style="background: linear-gradient(180deg, var(--dark) 0%, #0d0500 50%, var(--dark) 100%);">
+  <div class="max-w-5xl mx-auto">
+    <div class="reveal text-center mb-16">
+      <div class="section-label mb-4">Tools Gratis Buat Lo</div>
+      <h2 class="display leading-none" style="font-size: clamp(3rem, 8vw, 6rem);">
+        PROGRESS <span class="text-orange">TRACKER</span>
+      </h2>
+      <p class="text-gray-400 mt-4 max-w-xl mx-auto">Masukin data lo, kita kasih tau estimasi kapan lo capai goal dan berapa kalori yang lo butuhin.</p>
+    </div>
+
+    <div class="reveal grid md:grid-cols-2 gap-8">
+      <!-- Input panel -->
+      <div class="card p-8">
+        <h3 class="display text-3xl mb-6">DATA LO</h3>
+        <div class="space-y-4">
+          <div>
+            <label class="condensed text-xs tracking-widest uppercase text-gray-400 block mb-2">Berat Sekarang (kg)</label>
+            <input type="number" id="currentWeight" placeholder="Contoh: 80" min="30" max="200">
+          </div>
+          <div>
+            <label class="condensed text-xs tracking-widest uppercase text-gray-400 block mb-2">Target Berat (kg)</label>
+            <input type="number" id="targetWeight" placeholder="Contoh: 70" min="30" max="200">
+          </div>
+          <div>
+            <label class="condensed text-xs tracking-widest uppercase text-gray-400 block mb-2">Tinggi (cm)</label>
+            <input type="number" id="height" placeholder="Contoh: 170" min="100" max="250">
+          </div>
+          <div>
+            <label class="condensed text-xs tracking-widest uppercase text-gray-400 block mb-2">Usia (tahun)</label>
+            <input type="number" id="age" placeholder="Contoh: 25" min="10" max="80">
+          </div>
+          <div>
+            <label class="condensed text-xs tracking-widest uppercase text-gray-400 block mb-2">Jenis Kelamin</label>
+            <select id="gender">
+              <option value="male">Laki-laki</option>
+              <option value="female">Perempuan</option>
+            </select>
+          </div>
+          <div>
+            <label class="condensed text-xs tracking-widest uppercase text-gray-400 block mb-2">Level Aktivitas</label>
+            <select id="activity">
+              <option value="1.2">Sedentary (kerja duduk, jarang olahraga)</option>
+              <option value="1.375">Light (olahraga 1-3x/minggu)</option>
+              <option value="1.55" selected>Moderate (olahraga 3-5x/minggu)</option>
+              <option value="1.725">Active (olahraga 6-7x/minggu)</option>
+              <option value="1.9">Very Active (atlet / kerja fisik berat)</option>
+            </select>
+          </div>
+          <button class="btn-primary w-full mt-2" onclick="calculateProgress()">HITUNG SEKARANG →</button>
+        </div>
+      </div>
+
+      <!-- Result panel -->
+      <div class="card p-8" id="resultPanel">
+        <h3 class="display text-3xl mb-6">HASIL <span class="text-orange">ANALISIS</span></h3>
+        <div id="resultContent">
+          <div class="text-center py-12">
+            <div class="text-6xl mb-4">📊</div>
+            <div class="text-gray-500 condensed tracking-widest text-sm uppercase">Isi form di sebelah kiri<br>buat lihat hasilnya</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WOD - Workout of the Day -->
+<section id="wod" class="py-24 px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="reveal text-center mb-16">
+      <div class="section-label mb-4">Gratis Untuk Semua</div>
+      <h2 class="display leading-none" style="font-size: clamp(3rem, 8vw, 6rem);">
+        WORKOUT <span class="text-orange">OF THE DAY</span>
+      </h2>
+      <p class="text-gray-400 mt-4 max-w-xl mx-auto">Update setiap hari. Member atau bukan, ini buat semua orang. Gak ada alasan buat skip.</p>
+    </div>
+
+    <!-- WOD Tabs -->
+    <div class="reveal flex justify-center gap-2 mb-8 flex-wrap">
+      <button class="tab-btn active condensed font-semibold tracking-widest text-sm uppercase px-6 py-3 border border-gray-700 transition-all" onclick="showWod('strength')">Strength</button>
+      <button class="tab-btn condensed font-semibold tracking-widest text-sm uppercase px-6 py-3 border border-gray-700 transition-all" onclick="showWod('cardio')">Cardio</button>
+      <button class="tab-btn condensed font-semibold tracking-widest text-sm uppercase px-6 py-3 border border-gray-700 transition-all" onclick="showWod('hiit')">HIIT</button>
+    </div>
+
+    <div id="wod-content" class="reveal">
+      <!-- Strength WOD -->
+      <div id="wod-strength" class="wod-card p-8">
+        <div class="flex items-start justify-between mb-8 flex-wrap gap-4">
+          <div>
+            <div class="section-label mb-1">Hari ini · Strength</div>
+            <h3 class="display text-5xl">UPPER BODY <span class="text-orange">PUSH</span></h3>
+          </div>
+          <div class="text-right">
+            <div class="display text-orange text-6xl">45</div>
+            <div class="condensed text-gray-400 text-xs tracking-widest uppercase">Menit</div>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="space-y-3">
+            <div class="wod-exercise-item flex justify-between items-center p-4 bg-black/30 border border-gray-800">
+              <div>
+                <div class="condensed font-semibold">Bench Press</div>
+                <div class="text-gray-500 text-sm">Fokus: slow eccentric</div>
+              </div>
+              <div class="text-orange condensed font-bold">4 × 8</div>
+            </div>
+            <div class="wod-exercise-item flex justify-between items-center p-4 bg-black/30 border border-gray-800">
+              <div>
+                <div class="condensed font-semibold">Overhead Press</div>
+                <div class="text-gray-500 text-sm">Berdiri, strict press</div>
+              </div>
+              <div class="text-orange condensed font-bold">3 × 10</div>
+            </div>
+            <div class="wod-exercise-item flex justify-between items-center p-4 bg-black/30 border border-gray-800">
+              <div>
+                <div class="condensed font-semibold">Incline Dumbbell Press</div>
+                <div class="text-gray-500 text-sm">45° incline</div>
+              </div>
+              <div class="text-orange condensed font-bold">3 × 12</div>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="wod-exercise-item flex justify-between items-center p-4 bg-black/30 border border-gray-800">
+              <div>
+                <div class="condensed font-semibold">Tricep Dips</div>
+                <div class="div text-gray-500 text-sm">Bodyweight atau weighted</div>
+              </div>
+              <div class="text-orange condensed font-bold">3 × 15</div>
+            </div>
+            <div class="wod-exercise-item flex justify-between items-center p-4 bg-black/30 border border-gray-800">
+              <div>
+                <div class="condensed font-semibold">Cable Lateral Raise</div>
+                <div class="text-gray-500 text-sm">Unilateral, kontrol penuh</div>
+              </div>
+              <div class="text-orange condensed font-bold">3 × 15</div>
+            </div>
+            <div class="wod-exercise-item flex justify-between items-center p-4 bg-black/30 border border-gray-800">
+              <div>
+                <div class="condensed font-semibold">Push-up Finisher</div>
+                <div class="text-gray-500 text-sm">AMRAP — sampe failure</div>
+              </div>
+              <div class="text-orange condensed font-bold">1 × MAX</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-6 p-4 bg-orange/10 border border-orange/30">
+          <div class="condensed text-orange text-sm font-semibold tracking-wide mb-1">💡 Catatan Trainer</div>
+          <div class="text-gray-300 text-sm">Rest 60-90 detik antar set. Prioritasin form daripada beban. Kalau lo baru mulai, turunin beban 30-40% dari yang biasa.</div>
+        </div>
+      </div>
+
+      <!-- Cardio WOD -->
+      <div id="wod-cardio" class="wod-card p-8" style="display:none;">
+        <div class="flex items-start justify-between mb-8 flex-wrap gap-4">
+          <div>
+            <div class="section-label mb-1">Hari ini · Cardio</div>
+            <h3 class="display text-5xl">STEADY STATE <span class="text-orange">CARDIO</span></h3>
+          </div>
+          <div class="text-right">
+            <div class="display text-orange text-6xl">40</div>
+            <div class="condensed text-gray-400 text-xs tracking-widest uppercase">Menit</div>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div class="flex justify-between items-center p-4 bg-black/30 border border-gray-800">
+            <div><div class="condensed font-semibold">Warm-up Jalan Santai</div><div class="text-gray-500 text-sm">Kecepatan rendah</div></div>
+            <div class="text-orange condensed font-bold">5 menit</div>
+          </div>
+          <div class="flex justify-between items-center p-4 bg-black/30 border border-gray-800">
+            <div><div class="condensed font-semibold">Treadmill / Sepeda Statis</div><div class="text-gray-500 text-sm">Zone 2 — bisa ngobrol tapi agak ngos</div></div>
+            <div class="text-orange condensed font-bold">30 menit</div>
+          </div>
+          <div class="flex justify-between items-center p-4 bg-black/30 border border-gray-800">
+            <div><div class="condensed font-semibold">Cool-down Stretch</div><div class="text-gray-500 text-sm">Hip flexor, hamstring, calf</div></div>
+            <div class="text-orange condensed font-bold">5 menit</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HIIT WOD -->
+      <div id="wod-hiit" class="wod-card p-8" style="display:none;">
+        <div class="flex items-start justify-between mb-8 flex-wrap gap-4">
+          <div>
+            <div class="section-label mb-1">Hari ini · HIIT</div>
+            <h3 class="display text-5xl">TABATA <span class="text-orange">BURNER</span></h3>
+          </div>
+          <div class="text-right">
+            <div class="display text-orange text-6xl">25</div>
+            <div class="condensed text-gray-400 text-xs tracking-widest uppercase">Menit</div>
+          </div>
+        </div>
+        <div class="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/30">
+          <div class="condensed text-yellow-400 text-sm">⚡ Format: 20 detik kerja / 10 detik istirahat × 8 rounds per gerakan</div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-3">
+          <div class="flex justify-between items-center p-4 bg-black/30 border border-gray-800"><div class="condensed font-semibold">Burpees</div><div class="text-orange condensed font-bold">8 rounds</div></div>
+          <div class="flex justify-between items-center p-4 bg-black/30 border border-gray-800"><div class="condensed font-semibold">Jump Squat</div><div class="text-orange condensed font-bold">8 rounds</div></div>
+          <div class="flex justify-between items-center p-4 bg-black/30 border border-gray-800"><div class="condensed font-semibold">Mountain Climbers</div><div class="text-orange condensed font-bold">8 rounds</div></div>
+          <div class="flex justify-between items-center p-4 bg-black/30 border border-gray-800"><div class="condensed font-semibold">High Knees</div><div class="text-orange condensed font-bold">8 rounds</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MEMBER SPOTLIGHT -->
+<section id="spotlight" class="py-24 px-6" style="background: linear-gradient(180deg, var(--dark) 0%, #0d0500 100%);">
+  <div class="max-w-7xl mx-auto">
+    <div class="reveal text-center mb-16">
+      <div class="section-label mb-4">Member of the Month</div>
+      <h2 class="display leading-none" style="font-size: clamp(3rem, 8vw, 6rem);">
+        MEMBER <span class="text-orange">SPOTLIGHT</span>
+      </h2>
+      <p class="text-gray-400 mt-4 max-w-xl mx-auto">Real people. Real results. Bukan model. Bukan endorse. Mereka adalah lo — yang mulai dari nol.</p>
+    </div>
+
+    <div class="spotlight-card reveal p-8 md:p-12">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <!-- Before/After -->
+        <div>
+          <div class="section-label mb-4">Before vs After — 4 Bulan</div>
+          <!-- BA Slider Mock -->
+          <div class="relative" style="height:360px; background: var(--dark3); border: 1px solid var(--gray); overflow:hidden;" id="baSlider">
+            <!-- Before side -->
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:linear-gradient(135deg,#1a1a1a,#0d0d0d);">
+              <div style="font-size:4rem;">😰</div>
+              <div class="display text-3xl text-gray-600">BEFORE</div>
+              <div class="text-gray-600 condensed text-sm">80 kg → Mulai perjalanan</div>
+            </div>
+            <!-- After side (clipped) -->
+            <div style="position:absolute;inset:0;left:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:linear-gradient(135deg,#1a0800,#0d0500);border-left:3px solid var(--orange);">
+              <div style="font-size:4rem;">💪</div>
+              <div class="display text-3xl text-orange">AFTER</div>
+              <div class="text-orange condensed text-sm">65 kg → -15 kg dalam 4 bulan!</div>
+            </div>
+            <!-- Drag hint -->
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--orange);color:white;padding:8px 14px;border-radius:50px;font-size:0.75rem;font-family:'Barlow Condensed';font-weight:600;letter-spacing:2px;white-space:nowrap;">◀ SEBELUM | SESUDAH ▶</div>
+            <div class="absolute top-3 left-3 bg-black/60 condensed text-xs text-gray-400 px-3 py-1 tracking-widest uppercase">Before</div>
+            <div class="absolute top-3 right-3 bg-orange/80 condensed text-xs text-white px-3 py-1 tracking-widest uppercase">After</div>
+          </div>
+          <p class="text-gray-600 text-xs mt-2 text-center condensed">* Ilustrasi — foto real member akan ditampilkan dengan izin</p>
+        </div>
+        <!-- Story -->
+        <div>
+          <div class="display text-6xl text-orange mb-2">APRIL '26</div>
+          <h3 class="display text-4xl mb-1">ANDI PRATAMA</h3>
+          <div class="condensed text-gray-400 tracking-widest text-sm uppercase mb-6">Member sejak Desember 2025</div>
+          <div class="grid grid-cols-3 gap-4 mb-8">
+            <div class="text-center p-3 bg-black/40 border border-gray-800">
+              <div class="display text-3xl text-orange">-15</div>
+              <div class="condensed text-gray-500 text-xs uppercase tracking-wide">Kg turun</div>
+            </div>
+            <div class="text-center p-3 bg-black/40 border border-gray-800">
+              <div class="display text-3xl text-orange">4</div>
+              <div class="condensed text-gray-500 text-xs uppercase tracking-wide">Bulan</div>
+            </div>
+            <div class="text-center p-3 bg-black/40 border border-gray-800">
+              <div class="display text-3xl text-orange">5x</div>
+              <div class="condensed text-gray-500 text-xs uppercase tracking-wide">Per minggu</div>
+            </div>
+          </div>
+          <blockquote class="border-l-4 border-orange pl-6 mb-6">
+            <p class="text-gray-200 text-lg leading-relaxed italic">"Jujur gue ga percaya bisa turun 15 kg dalam 4 bulan. Trainer di sini gak nge-judge, justru bantu gue step by step. Harganya juga gak bikin kantong jebol."</p>
+          </blockquote>
+          <div class="condensed text-gray-500 text-sm">— Andi, 28 tahun · Karyawan Swasta</div>
+          <div class="mt-8">
+            <a href="#daftar" class="btn-primary">MULAI PERJALANAN LO →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal text-center mt-8">
+      <div class="card p-6 inline-block">
+        <p class="text-gray-400 text-sm condensed tracking-wide">Mau jadi Member Spotlight bulan depan? <a href="#daftar" class="text-orange hover:underline">Daftar dan mulai sekarang →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TESTIMONIALS -->
+<section id="testimoni" class="py-24 px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="reveal text-center mb-16">
+      <div class="section-label mb-4">Kata Mereka</div>
+      <h2 class="display leading-none" style="font-size: clamp(3rem, 8vw, 6rem);">
+        <span class="text-orange">REAL</span> TESTIMONI
+      </h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="testimonial-card reveal p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#7a2c00);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:1.3rem;color:white;">R</div>
+          <div>
+            <div class="condensed font-semibold">Rini S.</div>
+            <div class="text-gray-500 text-xs condensed tracking-wide">Member 6 bulan</div>
+          </div>
+          <div class="ml-auto text-yellow-400 text-sm">★★★★★</div>
+        </div>
+        <p class="text-gray-300 text-sm leading-relaxed">"200k sebulan untuk gym berkualitas kayak gini? Gak nyangka. Trainer-nya sabar banget nguajarin form yang bener dari awal. Highly recommended!"</p>
+      </div>
+
+      <div class="testimonial-card reveal p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1e3a8a);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:1.3rem;color:white;">D</div>
+          <div>
+            <div class="condensed font-semibold">Dimas A.</div>
+            <div class="text-gray-500 text-xs condensed tracking-wide">Member 1 tahun</div>
+          </div>
+          <div class="ml-auto text-yellow-400 text-sm">★★★★★</div>
+        </div>
+        <p class="text-gray-300 text-sm leading-relaxed">"Udah setahun di sini. Yang paling gue suka itu komunitasnya — pada supportive, bukan toxic kayak gym-gym lain. Plus trainers-nya gak pernah bikin lo ngerasa minder."</p>
+      </div>
+
+      <div class="testimonial-card reveal p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#831843);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:1.3rem;color:white;">L</div>
+          <div>
+            <div class="condensed font-semibold">Lina P.</div>
+            <div class="text-gray-500 text-xs condensed tracking-wide">Member 3 bulan</div>
+          </div>
+          <div class="ml-auto text-yellow-400 text-sm">★★★★★</div>
+        </div>
+        <p class="text-gray-300 text-sm leading-relaxed">"Gue newbie total waktu pertama dateng. Ditemenin dari warm up sampe form check. Gak ada yang nge-judge. Sekarang udah bisa squat dengan benar hehe. Makasih Fafa Gym!"</p>
+      </div>
+
+      <div class="testimonial-card reveal p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#10b981,#064e3b);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:1.3rem;color:white;">H</div>
+          <div>
+            <div class="condensed font-semibold">Hendra K.</div>
+            <div class="text-gray-500 text-xs condensed tracking-wide">Member 8 bulan</div>
+          </div>
+          <div class="ml-auto text-yellow-400 text-sm">★★★★★</div>
+        </div>
+        <p class="text-gray-300 text-sm leading-relaxed">"Alat-alatnya lengkap dan terawat. Gak pernah ada yang rusak dibiarkan lama. Plus lokasinya strategis banget. Gak nyesel pindah ke sini dari gym yang 3x lebih mahal."</p>
+      </div>
+
+      <div class="testimonial-card reveal p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#78350f);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:1.3rem;color:white;">Y</div>
+          <div>
+            <div class="condensed font-semibold">Yudi M.</div>
+            <div class="text-gray-500 text-xs condensed tracking-wide">Member 2 tahun</div>
+          </div>
+          <div class="ml-auto text-yellow-400 text-sm">★★★★★</div>
+        </div>
+        <p class="text-gray-300 text-sm leading-relaxed">"Udah 2 tahun, dan gue gak ada niatan pindah. Tempat bersih, trainer profesional, harga jujur. Simple gym with serious results. Ini yang gue cari."</p>
+      </div>
+
+      <div class="testimonial-card reveal p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#2d0a6e);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:1.3rem;color:white;">F</div>
+          <div>
+            <div class="condensed font-semibold">Fira N.</div>
+            <div class="text-gray-500 text-xs condensed tracking-wide">Member 5 bulan</div>
+          </div>
+          <div class="ml-auto text-yellow-400 text-sm">★★★★★</div>
+        </div>
+        <p class="text-gray-300 text-sm leading-relaxed">"Sebagai perempuan, gue sempet insecure mau gym. Tapi di sini suasananya inclusive banget. Gak ada yang aneh-aneh. Aman, nyaman, dan trainernya perhatian sama progress gue."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DAFTAR / CTA -->
+<section id="daftar" class="py-24 px-6" style="background: linear-gradient(135deg, #0d0500, var(--dark));">
+  <div class="max-w-5xl mx-auto">
+    <div class="reveal text-center mb-16">
+      <div class="section-label mb-4">Mulai Hari Ini</div>
+      <h2 class="display leading-none" style="font-size: clamp(3rem, 10vw, 8rem);">
+        GABUNG<br><span class="text-orange">FAFA GYM</span>
+      </h2>
+      <p class="text-gray-400 mt-4 max-w-xl mx-auto text-lg">200K/bulan. All-in. Gak ada yang dikunci dibalik paket mahal.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-12 items-start">
+      <!-- Pricing -->
+      <div class="reveal">
+        <div class="price-card p-8 text-center mb-6">
+          <div class="section-label mb-2">Satu-satunya Paket</div>
+          <div class="display leading-none my-4" style="font-size:5rem;color:var(--orange);">Rp 200K</div>
+          <div class="condensed text-xl text-gray-300 tracking-widest">/BULAN</div>
+          <div class="divider my-6"></div>
+          <div class="space-y-3 text-left">
+            <div class="flex items-center gap-3 text-gray-300 text-sm"><span class="text-orange">✓</span> Akses penuh semua alat & area gym</div>
+            <div class="flex items-center gap-3 text-gray-300 text-sm"><span class="text-orange">✓</span> Konsultasi trainer gratis</div>
+            <div class="flex items-center gap-3 text-gray-300 text-sm"><span class="text-orange">✓</span> Bebas datang kapan saja jam operasional</div>
+            <div class="flex items-center gap-3 text-gray-300 text-sm"><span class="text-orange">✓</span> Akses Workout of the Day harian</div>
+            <div class="flex items-center gap-3 text-gray-300 text-sm"><span class="text-orange">✓</span> Locker & shower</div>
+            <div class="flex items-center gap-3 text-gray-300 text-sm"><span class="text-orange">✓</span> No hidden fee. No paket bingung.</div>
+          </div>
+        </div>
+        <div class="card p-5 flex items-center gap-4">
+          <span class="text-3xl">📞</span>
+          <div>
+            <div class="condensed font-semibold">Mau tanya-tanya dulu?</div>
+            <div class="text-gray-400 text-sm">Chat kita di WhatsApp — fast response!</div>
+            <a href="https://wa.me/628123456789?text=Halo%20Fafa%20Gym%2C%20saya%20mau%20daftar%20member!" target="_blank" class="text-orange condensed font-bold hover:underline">+62 812-3456-789 →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="reveal card p-8">
+        <h3 class="display text-4xl mb-6">FORM <span class="text-orange">DAFTAR</span></h3>
+        <div class="space-y-4">
+          <div>
+            <label class="condensed text-xs tracking-widest uppercase text-gray-400 block mb-2">Nama Lengkap</label>
+            <input type="text" placeholder="Nama lo...">
+          </div>
+          <div>
+            <label class="condensed text-xs tracking-widest uppercase text-gray-400 block mb-2">Nomor WhatsApp</label>
+            <input type="tel" placeholder="08xxxxxxxxxx">
+          </div>
+          <div>
+            <label class="condensed text-xs tracking-widest uppercase text-gray-400 block mb-2">Email</label>
+            <input type="email" placeholder="email@contoh.com">
+          </div>
+          <div>
+            <label class="condensed text-xs tracking-widest uppercase text-gray-400 block mb-2">Tertarik Dengan Trainer?</label>
+            <select>
+              <option>Belum, mau mandiri dulu</option>
+              <option>Iya, mau konsultasi trainer</option>
+              <option>Iya, mau book sesi personal training</option>
+            </select>
+          </div>
+          <div>
+            <label class="condensed text-xs tracking-widest uppercase text-gray-400 block mb-2">Goal Utama Lo</label>
+            <select>
+              <option>Turun berat badan</option>
+              <option>Naikin massa otot</option>
+              <option>Jaga kebugaran / kesehatan</option>
+              <option>Meningkatkan stamina</option>
+              <option>Lainnya</option>
+            </select>
+          </div>
+          <button class="btn-primary w-full mt-2" onclick="submitForm()">DAFTAR SEKARANG — GRATIS TRIAL →</button>
+          <p class="text-gray-600 text-xs text-center condensed">Tim kami akan menghubungi lo dalam 1x24 jam via WhatsApp</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-black border-t border-gray-900 py-12 px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-8 mb-12">
+      <div class="md:col-span-2">
+        <div class="display text-5xl mb-4">FAFA<span class="text-orange">.</span></div>
+        <p class="text-gray-500 text-sm leading-relaxed max-w-xs">Satu paket. Satu harga. Satu fokus — bikin lo lebih kuat dari kemarin. No nonsense. Real gym. Real results.</p>
+        <div class="flex gap-4 mt-6">
+          <a href="#" class="w-10 h-10 border border-gray-800 flex items-center justify-center hover:border-orange transition-colors text-gray-400 hover:text-orange text-sm">ig</a>
+          <a href="#" class="w-10 h-10 border border-gray-800 flex items-center justify-center hover:border-orange transition-colors text-gray-400 hover:text-orange text-sm">tt</a>
+          <a href="#" class="w-10 h-10 border border-gray-800 flex items-center justify-center hover:border-orange transition-colors text-gray-400 hover:text-orange text-sm">wa</a>
+        </div>
+      </div>
+      <div>
+        <div class="section-label mb-4">Navigasi</div>
+        <div class="space-y-2 condensed text-gray-400 text-sm">
+          <a href="#about" class="block hover:text-orange transition-colors">Tentang Kami</a>
+          <a href="#trainer" class="block hover:text-orange transition-colors">Tim Trainer</a>
+          <a href="#fasilitas" class="block hover:text-orange transition-colors">Fasilitas</a>
+          <a href="#tracker" class="block hover:text-orange transition-colors">Progress Tracker</a>
+          <a href="#wod" class="block hover:text-orange transition-colors">Workout of the Day</a>
+          <a href="#testimoni" class="block hover:text-orange transition-colors">Testimoni</a>
+          <a href="#daftar" class="block hover:text-orange transition-colors">Daftar Member</a>
+        </div>
+      </div>
+      <div>
+        <div class="section-label mb-4">Info</div>
+        <div class="space-y-3 condensed text-gray-400 text-sm">
+          <div>📍 Jl. Contoh No. 123<br><span class="text-gray-600">Jakarta Selatan</span></div>
+          <div>🕐 Buka: 06:00 — 22:00<br><span class="text-gray-600">Setiap hari</span></div>
+          <div>📞 +62 812-3456-789<br><span class="text-gray-600">WhatsApp available</span></div>
+          <div>✉️ hello@fafagym.id</div>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-gray-900 pt-6 flex flex-wrap justify-between items-center gap-4">
+      <div class="condensed text-gray-600 text-sm tracking-wide">© 2026 FAFA GYM. All rights reserved.</div>
+      <div class="condensed text-gray-700 text-xs tracking-widest">TRAIN HARD ✦ STAY CONSISTENT ✦ REAL RESULTS</div>
+    </div>
+  </div>
+</footer>
+
+<!-- FLOATING WA BUTTON -->
+<a href="https://wa.me/628123456789?text=Halo%20Fafa%20Gym%2C%20saya%20mau%20daftar%20member!" target="_blank"
+   style="position:fixed;bottom:24px;right:24px;z-index:100;background:#25D366;color:white;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,0.4);transition:transform 0.2s,box-shadow 0.2s;"
+   onmouseover="this.style.transform='scale(1.1)';this.style.boxShadow='0 8px 30px rgba(37,211,102,0.6)'"
+   onmouseout="this.style.transform='scale(1)';this.style.boxShadow='0 4px 20px rgba(37,211,102,0.4)'">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<script>
+  // Scroll progress bar
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = (scrollTop / docHeight) * 100;
+    document.getElementById('scrollBar').style.width = pct + '%';
+
+    // Nav scroll
+    const nav = document.getElementById('navbar');
+    nav.classList.toggle('scrolled', scrollTop > 50);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 100);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Mobile menu
+  function toggleMenu() {
+    document.getElementById('mobile-menu').classList.toggle('open');
+  }
+
+  // WOD Tabs
+  function showWod(type) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    ['strength','cardio','hiit'].forEach(t => {
+      document.getElementById('wod-'+t).style.display = t === type ? 'block' : 'none';
+    });
+  }
+
+  // Progress Tracker
+  function calculateProgress() {
+    const cw = parseFloat(document.getElementById('currentWeight').value);
+    const tw = parseFloat(document.getElementById('targetWeight').value);
+    const h = parseFloat(document.getElementById('height').value);
+    const age = parseFloat(document.getElementById('age').value);
+    const gender = document.getElementById('gender').value;
+    const activity = parseFloat(document.getElementById('activity').value);
+
+    if (!cw || !tw || !h || !age) {
+      alert('Lengkapi semua field dulu ya!');
+      return;
+    }
+
+    // BMR (Mifflin-St Jeor)
+    let bmr;
+    if (gender === 'male') {
+      bmr = 10 * cw + 6.25 * h - 5 * age + 5;
+    } else {
+      bmr = 10 * cw + 6.25 * h - 5 * age - 161;
+    }
+    const tdee = Math.round(bmr * activity);
+
+    // BMI
+    const bmi = (cw / Math.pow(h/100, 2)).toFixed(1);
+    let bmiStatus = '';
+    if (bmi < 18.5) bmiStatus = 'Kurus';
+    else if (bmi < 25) bmiStatus = '✅ Normal';
+    else if (bmi < 30) bmiStatus = 'Overweight';
+    else bmiStatus = 'Obesitas';
+
+    // Goal
+    const diff = cw - tw;
+    const isLoss = diff > 0;
+    const calTarget = isLoss ? tdee - 500 : tdee + 300;
+    const weeksNeeded = Math.abs(Math.round(diff * 7700 / (isLoss ? 500 : 300) / 7));
+    const monthsNeeded = Math.ceil(weeksNeeded / 4.3);
+
+    const pctDone = 0; // starting point
+
+    document.getElementById('resultContent').innerHTML = `
+      <div class="space-y-5">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-black/40 p-4 text-center border border-gray-800">
+            <div class="display text-4xl text-orange">${bmi}</div>
+            <div class="condensed text-gray-400 text-xs uppercase tracking-widest mt-1">BMI Lo</div>
+            <div class="condensed text-sm mt-1 ${bmi < 25 ? 'text-green-400' : 'text-yellow-400'}">${bmiStatus}</div>
+          </div>
+          <div class="bg-black/40 p-4 text-center border border-gray-800">
+            <div class="display text-4xl text-orange">${tdee}</div>
+            <div class="condensed text-gray-400 text-xs uppercase tracking-widest mt-1">TDEE (kkal/hari)</div>
+            <div class="condensed text-xs text-gray-500 mt-1">Kalori maintenance</div>
+          </div>
+        </div>
+
+        <div class="bg-orange/10 border border-orange/30 p-4">
+          <div class="condensed font-semibold text-orange mb-1">🎯 Target Kalori Harian</div>
+          <div class="display text-5xl text-white">${calTarget} <span class="text-2xl text-gray-400">kkal</span></div>
+          <div class="text-gray-400 text-sm mt-1">${isLoss ? `Defisit 500 kkal/hari untuk fat loss optimal` : `Surplus 300 kkal/hari untuk muscle gain`}</div>
+        </div>
+
+        <div>
+          <div class="flex justify-between condensed text-sm mb-2">
+            <span class="text-gray-400">Progress ke goal</span>
+            <span class="text-orange">${Math.abs(diff)} kg lagi</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="condensed text-xs text-gray-600 mt-1">${cw} kg → target ${tw} kg</div>
+        </div>
+
+        <div class="bg-black/40 border border-gray-800 p-4">
+          <div class="condensed font-semibold text-white mb-2">⏱ Estimasi Waktu</div>
+          <div class="display text-4xl text-yellow-400">${monthsNeeded} <span class="text-xl text-gray-400">bulan</span></div>
+          <div class="text-gray-500 text-xs condensed mt-1">Dengan konsistensi & pola makan benar</div>
+        </div>
+
+        <div class="bg-green-500/10 border border-green-500/20 p-3">
+          <div class="condensed text-green-400 text-sm">💡 Konsultasikan program lo dengan trainer Fafa Gym untuk hasil maksimal!</div>
+        </div>
+      </div>
+    `;
+
+    setTimeout(() => {
+      const fill = document.getElementById('progressFill');
+      if (fill) fill.style.width = '5%';
+    }, 100);
+  }
+
+  // Submit form
+  function submitForm() {
+    const name = document.querySelector('#daftar input[type="text"]').value;
+    const phone = document.querySelector('#daftar input[type="tel"]').value;
+    if (!name || !phone) {
+      alert('Isi nama dan nomor WhatsApp dulu ya!');
+      return;
+    }
+    const msg = encodeURIComponent(`Halo Fafa Gym! Saya ${name} mau daftar sebagai member. Nomor WA saya: ${phone}`);
+    window.open(`https://wa.me/628123456789?text=${msg}`, '_blank');
+  }
+</script>
+</body>
+</html>
